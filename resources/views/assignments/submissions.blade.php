@@ -1,3 +1,4 @@
+
 @extends('layouts.app')
 
 @section('title', 'Daftar Pengumpulan — ' . $assignment->judul)
@@ -34,8 +35,11 @@
         </div>
 
         <div style="display: flex; gap: 0.75rem; flex-wrap: wrap;">
-            
-            {{-- TODO 7b: Tambahkan tombol Export CSV yang mengarah ke route('assignments.export-csv', $assignment) --}}
+
+            {{-- TODO 7b: Tombol Export CSV --}}
+            <a href="{{ route('assignments.export-csv', $assignment) }}" class="btn btn-primary btn-sm">
+                Export CSV
+            </a>
 
             <a href="{{ route('assignments.edit', $assignment->id) }}" class="btn btn-secondary btn-sm">
                 Edit Tugas
@@ -50,7 +54,52 @@
 </div>
 
 <!-- Statistik Pengumpulan & Nilai -->
-{{-- TODO 7a: Tampilkan kartu ringkasan Total Mahasiswa, Jumlah Mengumpulkan, dan Rata-rata Nilai --}}
+{{-- TODO 7a: Kartu Ringkasan --}}
+<div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 1rem; margin-bottom: 1.5rem;">
+
+    <div class="card">
+        <div class="card-body">
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                Total Mahasiswa
+            </div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--text-main);">
+                {{ $students->count() }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Mahasiswa terdaftar
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                Jumlah Mengumpulkan
+            </div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: #059669;">
+                {{ $submissions->count() }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Mahasiswa sudah mengumpulkan
+            </div>
+        </div>
+    </div>
+
+    <div class="card">
+        <div class="card-body">
+            <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.5rem;">
+                Rata-rata Nilai
+            </div>
+            <div style="font-size: 1.8rem; font-weight: 700; color: var(--tel-red);">
+                {{ $averageScore !== null ? $averageScore : '-' }}
+            </div>
+            <div style="font-size: 0.8rem; color: var(--text-muted);">
+                Dari {{ $gradedSubmissions->count() }} tugas yang sudah dinilai
+            </div>
+        </div>
+    </div>
+
+</div>
 
 <!-- Daftar Pengumpulan Mahasiswa -->
 <div class="card">
@@ -129,8 +178,46 @@
                                 </td>
                                 <td>
                                     @if($sub)
-                                        {{-- TODO 7c: Tambahkan form PATCH untuk input nilai (0-100) dan catatan_dosen pada setiap mahasiswa yang sudah mengumpulkan --}}
-                                        <span style="font-size: 0.8rem; color: var(--text-muted);">Form penilaian belum diimplementasikan</span>
+                                        {{-- TODO 7c: Form penilaian dosen --}}
+                                        <form action="{{ route('assignments.grade', $sub->id) }}" method="POST">
+                                            @csrf
+                                            @method('PATCH')
+
+                                            <div style="margin-bottom: 0.6rem;">
+                                                <label for="nilai_{{ $sub->id }}" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem;">
+                                                    Nilai (0-100)
+                                                </label>
+                                                <input
+                                                    type="number"
+                                                    id="nilai_{{ $sub->id }}"
+                                                    name="nilai"
+                                                    min="0"
+                                                    max="100"
+                                                    step="1"
+                                                    value="{{ old('nilai', $sub->nilai) }}"
+                                                    placeholder="Masukkan nilai"
+                                                    required
+                                                    style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px;"
+                                                >
+                                            </div>
+
+                                            <div style="margin-bottom: 0.6rem;">
+                                                <label for="catatan_dosen_{{ $sub->id }}" style="display: block; font-size: 0.8rem; font-weight: 600; margin-bottom: 0.3rem;">
+                                                    Catatan Dosen
+                                                </label>
+                                                <textarea
+                                                    id="catatan_dosen_{{ $sub->id }}"
+                                                    name="catatan_dosen"
+                                                    rows="3"
+                                                    placeholder="Masukkan catatan atau masukan..."
+                                                    style="width: 100%; padding: 0.5rem; border: 1px solid var(--border-color); border-radius: 5px; resize: vertical;"
+                                                >{{ old('catatan_dosen', $sub->catatan_dosen) }}</textarea>
+                                            </div>
+
+                                            <button type="submit" class="btn btn-primary btn-sm" style="width: 100%;">
+                                                Simpan Nilai
+                                            </button>
+                                        </form>
                                     @else
                                         <span style="font-size: 0.8rem; color: var(--text-muted);">&mdash;</span>
                                     @endif
