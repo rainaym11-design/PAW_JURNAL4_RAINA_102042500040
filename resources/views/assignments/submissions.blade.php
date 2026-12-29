@@ -1,4 +1,3 @@
-
 @extends('layouts.app')
 
 @section('title', 'Daftar Pengumpulan — ' . $assignment->judul)
@@ -179,7 +178,7 @@
                                 <td>
                                     @if($sub)
                                         {{-- TODO 7c: Form penilaian dosen --}}
-                                        <form action="{{ route('assignments.grade', $sub->id) }}" method="POST">
+                                        <form action="{{ route('submissions.grade', $sub->id) }}" method="POST">
                                             @csrf
                                             @method('PATCH')
 
